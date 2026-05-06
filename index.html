@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استبيان المخاطر المالية - تكاليف | تقييم الصحة المالية للشركات</title>
+    <!-- Bootstrap RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            min-height: 100vh;
+            color: #1e3a3a;
+            padding: 20px;
+        }
+        
+        .main-header {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 50px 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-bottom: 3px solid #52b788;
+        }
+        
+        .company-badge {
+            background: rgba(82, 183, 136, 0.3);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            display: inline-block;
+            font-weight: 600;
+            border: 1px solid #52b788;
+            color: white;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+            margin-bottom: 2rem;
+            background-color: #f8faf8;
+            border: 1px solid #e4f2e4;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            border-bottom: 2px solid #52b788;
+        }
+        
+        .btn-custom {
+            background: #52b788;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid #1e4a3b;
+        }
+        
+        .btn-custom:hover {
+            background: #2d6a4e;
+            transform: scale(1.05);
+            color: white;
+            box-shadow: 0 5px 20px rgba(82, 183, 136, 0.4);
+        }
+        
+        .btn-excel {
+            background: #1e4a3b;
+            color: white;
+            border: 2px solid #52b788;
+        }
+        
+        .btn-excel:hover {
+            background: #2d6a4e;
+            color: white;
+        }
+        
+        .btn-pdf {
+            background: #4a6b5a;
+            color: white;
+            border: 2px solid #52b788;
+        }
+        
+        .btn-pdf:hover {
+            background: #1e4a3b;
+            color: white;
+        }
+        
+        .form-label {
+            color: #2d6a4e;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e4f2e4;
+            border-radius: 10px;
+            padding: 0.75rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #52b788;
+            box-shadow: 0 0 0 0.2rem rgba(82, 183, 136, 0.25);
+        }
+        
+        .data-entry-section {
+            background: #f0f7f0;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 3px solid #52b788;
+        }
+        
+        .client-info-card {
+            background: linear-gradient(135deg, #f8faf8 0%, #ffffff 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 2px solid #52b788;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        
+        .client-info-title {
+            color: #1e4a3b;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .client-info-title i {
+            color: #52b788;
+            margin-left: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .currency-badge {
+            background: #52b788;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .info-text {
+            color: #6c757d;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+        
+        .required-field::after {
+            content: "*";
+            color: #dc3545;
+            margin-right: 4px;
+        }
+        
+        .footer {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: 3rem;
+            border-radius: 50px 50px 0 0;
+            border-top: 3px solid #52b788;
+        }
+        
+        .footer-links {
+            color: #e4f2e4;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .footer-links:hover {
+            color: #52b788;
+            padding-right: 5px;
+        }
+        
+        .contact-item {
+            margin-bottom: 10px;
+            color: #e4f2e4;
+        }
+        
+        .contact-item i {
+            color: #52b788;
+            margin-left: 10px;
+            width: 20px;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(82, 183, 136, 0.2);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            color: #52b788;
+            transition: all 0.3s ease;
+            border: 1px solid #52b788;
+        }
+        
+        .social-icon:hover {
+            background: #52b788;
+            color: #0e3b2c;
+            transform: translateY(-3px);
+        }
+        
+        .nav-tabs-custom {
+            border-bottom: 3px solid #52b788;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            border-radius: 50px;
+            padding: 0.5rem;
+        }
+        
+        .nav-tabs-custom .nav-link {
+            color: white !important;
+            font-weight: 600;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tabs-custom .nav-link i {
+            color: white;
+        }
+        
+        .nav-tabs-custom .nav-link.active {
+            color: #1e4a3b !important;
+            background: #52b788;
+            border: 2px solid white;
+        }
+        
+        .nav-tabs-custom .nav-link.active i {
+            color: #1e4a3b;
+        }
+        
+        .preview-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 2px solid #52b788;
+            margin-bottom: 1.5rem;
+        }
+        
+        .preview-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px dashed #e4f2e4;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        
+        .preview-label {
+            font-weight: 600;
+            color: #1e4a3b;
+            width: 50%;
+        }
+        
+        .preview-value {
+            color: #2d6a4e;
+            width: 50%;
+            text-align: left;
+        }
+        
+        .year-item {
+            background: #f8faf8;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e4f2e4;
+        }
+        
+        .risk-badge {
+            background: #dc3545;
+            color: white;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-right: 8px;
+        }
+        
+        .risk-high {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .risk-medium {
+            background: #ffc107;
+            color: #856404;
+        }
+        
+        .risk-low {
+            background: #28a745;
+            color: white;
+        }
+        
+        /* PDF Export Container */
+        #pdf-export-container {
+            position: fixed;
+            top: -99999px;
+            left: -99999px;
+            width: 800px;
+            background: white;
+            z-index: 9999;
+            padding: 30px;
+            opacity: 0;
+            pointer-events: none;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .pdf-wrapper {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            direction: rtl;
+        }
+        
+        .pdf-cover {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 40px 30px;
+            border-radius: 30px;
+            margin-bottom: 30px;
+            border: 4px solid #52b788;
+            text-align: center;
+        }
+        
+        .pdf-section-title {
+            color: #1e4a3b;
+            font-size: 20px;
+            font-weight: 800;
+            margin: 30px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #52b788;
+        }
+        
+        .pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 11px;
+            border: 1px solid #52b788;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .pdf-table th {
+            background: #1e4a3b;
+            color: white;
+            padding: 8px 6px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 11px;
+        }
+        
+        .pdf-table td {
+            padding: 6px;
+            border: 1px solid #e4f2e4;
+            text-align: center;
+            font-size: 10px;
+        }
+        
+        .pdf-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            border-radius: 15px;
+            border: 2px solid #52b788;
+        }
+        
+        .risk-score-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-right: 5px solid #52b788;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="main-header text-center no-print">
+        <div class="container">
+            <span class="company-badge mb-3">تكاليف | حلول أعمال ذكية</span>
+            <h1 class="display-4 fw-bold mt-3" style="color: white;">
+                <i class="fas fa-chart-line me-3"></i>
+                استبيان المخاطر المالية
+            </h1>
+            <p class="lead" style="color: white;">خدمة تقييم الصحة المالية للشركات - تحليل وتقييم المخاطر المالية (الائتمان، السيولة، السوق، التشغيل)</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Tabs -->
+        <ul class="nav nav-tabs-custom nav-fill" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="data-entry-tab" data-bs-toggle="tab" data-bs-target="#dataEntry" type="button" role="tab">
+                    <i class="fas fa-edit me-2"></i> استبيان المعلومات
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="preview-tab" data-bs-toggle="tab" data-bs-target="#preview" type="button" role="tab">
+                    <i class="fas fa-eye me-2"></i> معاينة التقرير
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Tab 1: Data Entry -->
+            <div class="tab-pane fade show active" id="dataEntry" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line me-2"></i> استبيان تحليل وتقييم المخاطر المالية
+                    </div>
+                    <div class="card-body">
+                        <!-- بيانات الشركة -->
+                        <div class="client-info-card">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="client-info-title"><i class="fas fa-building"></i> بيانات الشركة</div>
+                                    <div class="mb-3"><label class="form-label required-field">اسم الشركة</label><input type="text" class="form-control" id="companyName" placeholder="أدخل اسم الشركة"></div>
+                                    <div class="mb-3"><label class="form-label">النشاط الرئيسي</label><input type="text" class="form-control" id="businessActivity" placeholder="مثال: تجارة التجزئة، صناعة، خدمات"></div>
+                                    <div class="mb-3"><label class="form-label">السجل التجاري</label><input type="text" class="form-control" id="commercialRegister" placeholder="رقم السجل التجاري"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="client-info-title"><i class="fas fa-address-card"></i> بيانات التواصل</div>
+                                    <div class="mb-3"><label class="form-label required-field">اسم جهة الاتصال</label><input type="text" class="form-control" id="contactPerson" placeholder="أدخل اسم المسؤول"></div>
+                                    <div class="mb-3"><label class="form-label required-field">رقم الهاتف</label><input type="tel" class="form-control" id="clientPhone" placeholder="أدخل رقم الهاتف"></div>
+                                    <div class="mb-3"><label class="form-label required-field">البريد الإلكتروني</label><input type="email" class="form-control" id="clientEmail" placeholder="example@company.com"></div>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-4"><div class="mb-3"><label class="form-label">العملة المستخدمة</label><select class="form-select" id="currencySelect"><option value="EGP" selected>🇪🇬 جنيه مصري (EGP)</option><option value="SAR">🇸🇦 ريال سعودي (SAR)</option><option value="AED">🇦🇪 درهم إماراتي (AED)</option><option value="USD">🇺🇸 دولار أمريكي (USD)</option></select></div></div>
+                                <div class="col-md-4"><div class="mb-3"><label class="form-label">تاريخ التعبئة</label><input type="date" class="form-control" id="submissionDate" value="2026-03-25"></div></div>
+                                <div class="col-md-4"><div class="currency-badge mt-4" id="currencyDisplay"><i class="fas fa-money-bill-wave me-2"></i>العملة: جنيه مصري</div></div>
+                            </div>
+                        </div>
+
+                        <!-- الفترة المالية -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-calendar-alt me-2"></i> القسم الأول: الفترة المالية</h4>
+                            <div class="row">
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">آخر سنة مالية منتهية</label><input type="text" class="form-control" id="lastFiscalYear" placeholder="مثال: 2025"></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">عدد السنوات المطلوب تحليلها</label><select class="form-select" id="yearsCount"><option value="3">3 سنوات</option><option value="4">4 سنوات</option><option value="5" selected>5 سنوات</option></select></div></div>
+                            </div>
+                        </div>
+
+                        <!-- القسم 2: مخاطر الائتمان -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-credit-card me-2"></i> القسم الثاني: مخاطر الائتمان (Credit Risk)</h4>
+                            <div id="creditRiskContainer"></div>
+                        </div>
+
+                        <!-- القسم 3: مخاطر السيولة -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-tint me-2"></i> القسم الثالث: مخاطر السيولة (Liquidity Risk)</h4>
+                            <div id="liquidityRiskContainer"></div>
+                        </div>
+
+                        <!-- القسم 4: مخاطر السوق -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-chart-line me-2"></i> القسم الرابع: مخاطر السوق (Market Risk)</h4>
+                            <div id="marketRiskContainer"></div>
+                        </div>
+
+                        <!-- القسم 5: مخاطر التشغيل -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-cogs me-2"></i> القسم الخامس: مخاطر التشغيل (Operational Risk)</h4>
+                            <div id="operationalRiskContainer"></div>
+                        </div>
+
+                        <!-- القسم 6: مؤشرات المخاطر المركبة -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-chart-pie me-2"></i> القسم السادس: مؤشرات المخاطر المركبة (Composite Risk Indicators)</h4>
+                            <div id="compositeRiskContainer"></div>
+                        </div>
+
+                        <!-- القسم 7: معلومات إضافية -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-info-circle me-2"></i> القسم السابع: معلومات إضافية</h4>
+                            <div class="row">
+                                <div class="col-md-12"><div class="mb-3"><label class="form-label">إجراءات إدارة المخاطر والضوابط الداخلية</label><textarea class="form-control" id="additionalInfo" rows="3" placeholder="معلومات حول سياسات إدارة المخاطر، التأمينات، خطط الطوارئ، الضوابط الداخلية المطبقة..."></textarea></div></div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button class="btn btn-custom btn-lg" onclick="refreshPreview()"><i class="fas fa-sync-alt me-2"></i> تحديث المعاينة</button>
+                            <button class="btn btn-custom btn-lg mx-2" onclick="resetForm()"><i class="fas fa-undo me-2"></i> إعادة تعيين</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Preview -->
+            <div class="tab-pane fade" id="preview" role="tabpanel">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-file-alt me-2"></i> معاينة تقرير المخاطر المالية</div>
+                    <div class="card-body" id="previewContent"></div>
+                </div>
+                <div class="text-center mb-4 no-print">
+                    <button class="btn btn-excel btn-lg mx-2" onclick="exportToExcel()"><i class="fas fa-file-excel me-2"></i> تصدير (Excel)</button>
+                    <button class="btn btn-pdf btn-lg mx-2" onclick="exportToPDF(event)"><i class="fas fa-file-pdf me-2"></i> تصدير التقرير (PDF)</button>
+                    <button class="btn btn-custom btn-lg mx-2" onclick="window.print()"><i class="fas fa-print me-2"></i> طباعة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer no-print">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4"><h5 style="color: #52b788;">تكاليف - حلول أعمال ذكية</h5><p style="color: #e4f2e4;">نقدم خدمات تقييم الصحة المالية للشركات وتحليل المخاطر المالية.</p></div>
+                <div class="col-md-4 mb-4"><h5 style="color: #52b788;"><i class="fas fa-address-card me-2"></i>معلومات الاتصال</h5><div class="contact-item"><i class="fas fa-map-marker-alt"></i> القاهرة - مصر</div><div class="contact-item"><i class="fas fa-phone-alt"></i><a href="tel:+201044391177" class="footer-links">+20 104 439 1177</a></div><div class="contact-item"><i class="fas fa-envelope"></i><a href="mailto:info@takalief.com" class="footer-links">info@takalief.com</a></div></div>
+                <div class="col-md-4 mb-4"><h5 style="color: #52b788;"><i class="fas fa-share-alt me-2"></i>تابعنا على</h5><div class="text-center"><a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a><a href="#" class="social-icon"><i class="fab fa-twitter"></i></a><a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a><a href="#" class="social-icon"><i class="fab fa-instagram"></i></a></div></div>
+            </div>
+            <hr>
+            <div class="row mt-3"><div class="col-md-6 text-md-start text-center"><p class="mb-0" style="color: #e4f2e4;"><i class="fas fa-copyright me-2" style="color: #52b788;"></i>2026 تكاليف - جميع الحقوق محفوظة</p></div></div>
+        </div>
+    </footer>
+
+    <div id="pdf-export-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let selectedCurrency = 'EGP';
+        let yearCount = 5;
+        
+        const currencySymbols = { 'EGP': 'جنيه', 'SAR': 'ريال', 'AED': 'درهم', 'USD': 'دولار' };
+        const currencyNames = { 'EGP': 'جنيه مصري', 'SAR': 'ريال سعودي', 'AED': 'درهم إماراتي', 'USD': 'دولار أمريكي' };
+        
+        document.getElementById('currencySelect').addEventListener('change', function() {
+            selectedCurrency = this.value;
+            document.getElementById('currencyDisplay').innerHTML = '<i class="fas fa-money-bill-wave me-2"></i>العملة: ' + currencyNames[selectedCurrency];
+            updateCurrencySymbols();
+        });
+        
+        document.getElementById('yearsCount').addEventListener('change', function() {
+            yearCount = parseInt(this.value);
+            createAllInputs();
+            refreshPreview();
+        });
+        
+        function updateCurrencySymbols() {
+            var symbol = currencySymbols[selectedCurrency];
+            document.querySelectorAll('.currency-symbol').forEach(function(el) {
+                el.textContent = symbol;
+            });
+        }
+        
+        function getFieldValue(id, defaultValue) {
+            if (defaultValue === undefined) defaultValue = '—';
+            var element = document.getElementById(id);
+            return element && element.value.trim() !== '' ? element.value.trim() : defaultValue;
+        }
+        
+        function createIndicatorInputs(containerId, indicators) {
+            var container = document.getElementById(containerId);
+            var html = '';
+            for (var i = 1; i <= yearCount; i++) {
+                var yearValue = 2026 - i;
+                html += '<div class="year-item"><div class="row mb-3"><div class="col-md-4"><div class="input-group"><input type="text" class="form-control" placeholder="السنة" id="yearName' + containerId + i + '" value="' + yearValue + '"><span class="input-group-text bg-light">م</span></div></div></div>';
+                html += '<div class="row"><div class="col-md-12"><table class="table table-sm table-bordered"><thead> <tr><th>المؤشر / العنصر</th><th>القيمة</th><th>الوحدة</th></tr> </thead><tbody>';
+                for (var j = 0; j < indicators.length; j++) {
+                    var indicator = indicators[j];
+                    html += '<tr><td>' + indicator.name + '<div class="small text-muted">' + indicator.desc + '</div></td>';
+                    html += '<td><input type="text" class="form-control form-control-sm" placeholder="القيمة" id="' + indicator.id + i + '"></td>';
+                    html += '<td>' + indicator.unit + '</td></tr>';
+                }
+                html += '</tbody></table></div></div></div>';
+            }
+            container.innerHTML = html;
+        }
+        
+        // تعريف المؤشرات لكل مجموعة
+        
+        // مخاطر الائتمان
+        var creditRiskIndicators = [
+            { name: 'نسبة الديون المعدومة', id: 'badDebtRatio', desc: '(الديون المشكوك في تحصيلها / إجمالي المبيعات الآجلة) × 100', unit: '%' },
+            { name: 'متوسط فترة التحصيل', id: 'avgCollectionPeriod', desc: '(حسابات العملاء / المبيعات الآجلة) × 365', unit: 'يوم' },
+            { name: 'نسبة التركيز الائتماني', id: 'creditConcentration', desc: 'أكبر عميل / إجمالي المبيعات × 100', unit: '%' },
+            { name: 'نسبة تغطية الديون المشكوك فيها', id: 'badDebtCoverage', desc: 'مخصص الديون المشكوك فيها / الديون المشكوك فيها × 100', unit: '%' }
+        ];
+        
+        // مخاطر السيولة
+        var liquidityRiskIndicators = [
+            { name: 'نسبة السيولة السريعة', id: 'quickRatio', desc: '(الأصول المتداولة - المخزون) / الخصوم المتداولة', unit: 'مرة' },
+            { name: 'نسبة التدفق النقدي التشغيلي للخصوم', id: 'ocfToLiabilities', desc: 'التدفق النقدي التشغيلي / إجمالي الخصوم × 100', unit: '%' },
+            { name: 'فجوة السيولة', id: 'liquidityGap', desc: '(الأصول قصيرة الأجل - الخصوم قصيرة الأجل)', unit: currencySymbols[selectedCurrency] },
+            { name: 'معدل دوران النقدية', id: 'cashTurnover', desc: 'صافي المبيعات / متوسط النقدية', unit: 'مرة' }
+        ];
+        
+        // مخاطر السوق
+        var marketRiskIndicators = [
+            { name: 'تقلبات الإيرادات', id: 'revenueVolatility', desc: 'الانحراف المعياري لنمو الإيرادات خلال الفترة', unit: '%' },
+            { name: 'حساسية سعر الصرف', id: 'fxSensitivity', desc: 'نسبة الموجودات/المطلوبات بالعملات الأجنبية', unit: '%' },
+            { name: 'تقلبات أسعار الفائدة', id: 'interestRateSensitivity', desc: 'نسبة الديون ذات الفائدة المتغيرة', unit: '%' },
+            { name: 'مخاطر أسعار المواد الخام', id: 'commodityRisk', desc: 'تكلفة المواد الخام / إجمالي التكاليف × 100', unit: '%' }
+        ];
+        
+        // مخاطر التشغيل
+        var operationalRiskIndicators = [
+            { name: 'نسبة دوران الموظفين', id: 'employeeTurnover', desc: '(عدد الموظفين المنتهية خدماتهم / متوسط عدد الموظفين) × 100', unit: '%' },
+            { name: 'نسبة الأخطاء التشغيلية', id: 'operationalErrors', desc: 'قيمة الخسائر التشغيلية / إجمالي الإيرادات × 100', unit: '%' },
+            { name: 'نسبة الاعتماد على الموردين', id: 'supplierConcentration', desc: 'أكبر مورد / إجمالي المشتريات × 100', unit: '%' },
+            { name: 'نسبة المخالفات القانونية', id: 'complianceRisk', desc: 'قيمة المخالفات / إجمالي الإيرادات × 100', unit: '%' }
+        ];
+        
+        // مؤشرات المخاطر المركبة
+        var compositeRiskIndicators = [
+            { name: 'الدرجة المركبة لمخاطر الائتمان', id: 'compositeCreditRisk', desc: 'متوسط مرجح لمؤشرات مخاطر الائتمان (0-100)', unit: 'درجة' },
+            { name: 'الدرجة المركبة لمخاطر السيولة', id: 'compositeLiquidityRisk', desc: 'متوسط مرجح لمؤشرات مخاطر السيولة (0-100)', unit: 'درجة' },
+            { name: 'الدرجة المركبة لمخاطر السوق', id: 'compositeMarketRisk', desc: 'متوسط مرجح لمؤشرات مخاطر السوق (0-100)', unit: 'درجة' },
+            { name: 'الدرجة المركبة للمخاطر التشغيلية', id: 'compositeOperationalRisk', desc: 'متوسط مرجح لمؤشرات المخاطر التشغيلية (0-100)', unit: 'درجة' },
+            { name: 'مؤشر المخاطر المالية الكلي', id: 'totalRiskScore', desc: 'متوسط الدرجات المركبة للمخاطر الأربعة', unit: 'درجة' }
+        ];
+        
+        function createAllInputs() {
+            createIndicatorInputs('creditRiskContainer', creditRiskIndicators);
+            createIndicatorInputs('liquidityRiskContainer', liquidityRiskIndicators);
+            createIndicatorInputs('marketRiskContainer', marketRiskIndicators);
+            createIndicatorInputs('operationalRiskContainer', operationalRiskIndicators);
+            createIndicatorInputs('compositeRiskContainer', compositeRiskIndicators);
+        }
+        
+        function getIndicatorsList(indicators, prefix, yearCount) {
+            var html = '';
+            for (var i = 1; i <= yearCount; i++) {
+                var yearNameElem = document.getElementById('yearName' + prefix + i);
+                var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                html += '<div class="preview-item"><span class="preview-label"><strong>' + yearName + '</strong></span><span class="preview-value">';
+                for (var j = 0; j < indicators.length; j++) {
+                    var indicator = indicators[j];
+                    var value = getFieldValue(indicator.id + i, '—');
+                    html += indicator.name + ': ' + value + ' ' + indicator.unit + '<br>';
+                }
+                html += '</span></div>';
+            }
+            return html;
+        }
+        
+        function refreshPreview() {
+            var creditHtml = getIndicatorsList(creditRiskIndicators, 'creditRiskContainer', yearCount);
+            var liquidityHtml = getIndicatorsList(liquidityRiskIndicators, 'liquidityRiskContainer', yearCount);
+            var marketHtml = getIndicatorsList(marketRiskIndicators, 'marketRiskContainer', yearCount);
+            var operationalHtml = getIndicatorsList(operationalRiskIndicators, 'operationalRiskContainer', yearCount);
+            var compositeHtml = getIndicatorsList(compositeRiskIndicators, 'compositeRiskContainer', yearCount);
+            
+            var previewHtml = `
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-building me-2"></i>بيانات الشركة</h4>
+                <div class="preview-item"><span class="preview-label">اسم الشركة</span><span class="preview-value">${getFieldValue('companyName')}</span></div>
+                <div class="preview-item"><span class="preview-label">النشاط الرئيسي</span><span class="preview-value">${getFieldValue('businessActivity')}</span></div>
+                <div class="preview-item"><span class="preview-label">السجل التجاري</span><span class="preview-value">${getFieldValue('commercialRegister')}</span></div>
+                <div class="preview-item"><span class="preview-label">جهة الاتصال</span><span class="preview-value">${getFieldValue('contactPerson')}</span></div>
+                <div class="preview-item"><span class="preview-label">رقم الهاتف</span><span class="preview-value">${getFieldValue('clientPhone')}</span></div>
+                <div class="preview-item"><span class="preview-label">البريد الإلكتروني</span><span class="preview-value">${getFieldValue('clientEmail')}</span></div>
+                <div class="preview-item"><span class="preview-label">العملة</span><span class="preview-value">${currencyNames[selectedCurrency]}</span></div>
+                <div class="preview-item"><span class="preview-label">آخر سنة مالية</span><span class="preview-value">${getFieldValue('lastFiscalYear')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-credit-card me-2"></i>مخاطر الائتمان</h4>${creditHtml}</div>
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-tint me-2"></i>مخاطر السيولة</h4>${liquidityHtml}</div>
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-chart-line me-2"></i>مخاطر السوق</h4>${marketHtml}</div>
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-cogs me-2"></i>مخاطر التشغيل</h4>${operationalHtml}</div>
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-chart-pie me-2"></i>مؤشرات المخاطر المركبة</h4>${compositeHtml}</div>
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-info-circle me-2"></i>معلومات إضافية</h4><div class="preview-item"><span class="preview-label">إجراءات إدارة المخاطر</span><span class="preview-value">${getFieldValue('additionalInfo')}</span></div></div>
+                <div class="preview-card text-center"><hr><p style="color: #1e4a3b; font-weight: 600;"><i class="fas fa-check-circle me-2"></i>تم تعبئة استبيان المخاطر المالية بنجاح</p><p class="text-muted small">تاريخ الإصدار: ${new Date().toLocaleDateString('ar-EG')}</p></div>
+            `;
+            document.getElementById('previewContent').innerHTML = previewHtml;
+        }
+        
+        function resetForm() {
+            if (confirm('هل أنت متأكد من إعادة تعيين جميع البيانات؟')) {
+                location.reload();
+            }
+        }
+        
+        function exportToExcel() {
+            var companyName = getFieldValue('companyName', 'شركة');
+            var excelData = [
+                ['استبيان المخاطر المالية - تكاليف'], ['تاريخ التقرير', new Date().toLocaleDateString('ar-EG')], ['اسم الشركة', companyName], ['العملة', currencyNames[selectedCurrency]], [],
+                ['1. بيانات الشركة'], ['اسم الشركة', getFieldValue('companyName')], ['النشاط الرئيسي', getFieldValue('businessActivity')], ['السجل التجاري', getFieldValue('commercialRegister')], ['جهة الاتصال', getFieldValue('contactPerson')], ['رقم الهاتف', getFieldValue('clientPhone')], ['البريد الإلكتروني', getFieldValue('clientEmail')], ['آخر سنة مالية', getFieldValue('lastFiscalYear')], [],
+                ['2. مخاطر الائتمان'], ['السنة', 'نسبة الديون المعدومة', 'متوسط فترة التحصيل', 'نسبة التركيز الائتماني', 'نسبة تغطية الديون المشكوك فيها']
+            ];
+            for (var i = 1; i <= yearCount; i++) {
+                var yearNameElem = document.getElementById('yearName' + 'creditRiskContainer' + i);
+                var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                excelData.push([yearName, getFieldValue('badDebtRatio' + i, '—'), getFieldValue('avgCollectionPeriod' + i, '—'), getFieldValue('creditConcentration' + i, '—'), getFieldValue('badDebtCoverage' + i, '—')]);
+            }
+            excelData.push([], ['3. مخاطر السيولة'], ['السنة', 'نسبة السيولة السريعة', 'نسبة التدفق التشغيلي للخصوم', 'فجوة السيولة', 'معدل دوران النقدية']);
+            for (var i = 1; i <= yearCount; i++) {
+                var yearNameElem = document.getElementById('yearName' + 'liquidityRiskContainer' + i);
+                var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                excelData.push([yearName, getFieldValue('quickRatio' + i, '—'), getFieldValue('ocfToLiabilities' + i, '—'), getFieldValue('liquidityGap' + i, '—'), getFieldValue('cashTurnover' + i, '—')]);
+            }
+            excelData.push([], ['4. مخاطر السوق'], ['السنة', 'تقلبات الإيرادات', 'حساسية سعر الصرف', 'تقلبات أسعار الفائدة', 'مخاطر أسعار المواد الخام']);
+            for (var i = 1; i <= yearCount; i++) {
+                var yearNameElem = document.getElementById('yearName' + 'marketRiskContainer' + i);
+                var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                excelData.push([yearName, getFieldValue('revenueVolatility' + i, '—'), getFieldValue('fxSensitivity' + i, '—'), getFieldValue('interestRateSensitivity' + i, '—'), getFieldValue('commodityRisk' + i, '—')]);
+            }
+            excelData.push([], ['5. مخاطر التشغيل'], ['السنة', 'نسبة دوران الموظفين', 'نسبة الأخطاء التشغيلية', 'نسبة الاعتماد على الموردين', 'نسبة المخالفات القانونية']);
+            for (var i = 1; i <= yearCount; i++) {
+                var yearNameElem = document.getElementById('yearName' + 'operationalRiskContainer' + i);
+                var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                excelData.push([yearName, getFieldValue('employeeTurnover' + i, '—'), getFieldValue('operationalErrors' + i, '—'), getFieldValue('supplierConcentration' + i, '—'), getFieldValue('complianceRisk' + i, '—')]);
+            }
+            excelData.push([], ['6. مؤشرات المخاطر المركبة'], ['السنة', 'مخاطر الائتمان المركبة', 'مخاطر السيولة المركبة', 'مخاطر السوق المركبة', 'المخاطر التشغيلية المركبة', 'مؤشر المخاطر الكلي']);
+            for (var i = 1; i <= yearCount; i++) {
+                var yearNameElem = document.getElementById('yearName' + 'compositeRiskContainer' + i);
+                var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                excelData.push([yearName, getFieldValue('compositeCreditRisk' + i, '—'), getFieldValue('compositeLiquidityRisk' + i, '—'), getFieldValue('compositeMarketRisk' + i, '—'), getFieldValue('compositeOperationalRisk' + i, '—'), getFieldValue('totalRiskScore' + i, '—')]);
+            }
+            excelData.push([], ['7. معلومات إضافية'], ['إجراءات إدارة المخاطر', getFieldValue('additionalInfo')], [], ['للتواصل: info@takalief.com | +20 104 439 1177'], ['www.takalief.com']);
+            
+            var wb = XLSX.utils.book_new();
+            var ws = XLSX.utils.aoa_to_sheet(excelData);
+            XLSX.utils.book_append_sheet(wb, ws, 'المخاطر المالية');
+            XLSX.writeFile(wb, 'Financial_Risks_' + companyName.replace(/\s/g, '_') + '_' + new Date().toISOString().slice(0,10) + '.xlsx');
+            alert('تم تصدير استبيان Excel بنجاح!');
+        }
+        
+        async function exportToPDF(event) {
+            try {
+                var exportBtn = event.target;
+                var originalText = exportBtn.innerHTML;
+                exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> جاري إعداد التقرير...';
+                exportBtn.disabled = true;
+                
+                var pdfContainer = document.getElementById('pdf-export-container');
+                pdfContainer.innerHTML = '';
+                pdfContainer.style.opacity = '1';
+                pdfContainer.style.position = 'absolute';
+                pdfContainer.style.top = '0';
+                pdfContainer.style.left = '0';
+                pdfContainer.style.zIndex = '9999';
+                
+                var companyName = getFieldValue('companyName', 'غير محدد');
+                var clientName = getFieldValue('contactPerson', 'غير محدد');
+                var currentDate = new Date().toLocaleDateString('ar-EG');
+                
+                // جمع بيانات المؤشرات
+                var creditRows = '', liquidityRows = '', marketRows = '', operationalRows = '', compositeRows = '';
+                for (var i = 1; i <= yearCount; i++) {
+                    var yearNameCr = document.getElementById('yearName' + 'creditRiskContainer' + i);
+                    var yearNameLiq = document.getElementById('yearName' + 'liquidityRiskContainer' + i);
+                    var yearNameMkt = document.getElementById('yearName' + 'marketRiskContainer' + i);
+                    var yearNameOp = document.getElementById('yearName' + 'operationalRiskContainer' + i);
+                    var yearNameComp = document.getElementById('yearName' + 'compositeRiskContainer' + i);
+                    
+                    var yearCr = yearNameCr ? yearNameCr.value : 'سنة ' + i;
+                    var yearLiq = yearNameLiq ? yearNameLiq.value : 'سنة ' + i;
+                    var yearMkt = yearNameMkt ? yearNameMkt.value : 'سنة ' + i;
+                    var yearOp = yearNameOp ? yearNameOp.value : 'سنة ' + i;
+                    var yearComp = yearNameComp ? yearNameComp.value : 'سنة ' + i;
+                    
+                    creditRows += '<tr><td>' + yearCr + '</td><td>' + getFieldValue('badDebtRatio' + i, '—') + '</td><td>' + getFieldValue('avgCollectionPeriod' + i, '—') + '</td><td>' + getFieldValue('creditConcentration' + i, '—') + '</td><td>' + getFieldValue('badDebtCoverage' + i, '—') + '</td></tr>';
+                    liquidityRows += '<tr><td>' + yearLiq + '</td><td>' + getFieldValue('quickRatio' + i, '—') + '</td><td>' + getFieldValue('ocfToLiabilities' + i, '—') + '</td><td>' + getFieldValue('liquidityGap' + i, '—') + '</td><td>' + getFieldValue('cashTurnover' + i, '—') + '</td></tr>';
+                    marketRows += '<tr><td>' + yearMkt + '</td><td>' + getFieldValue('revenueVolatility' + i, '—') + '</td><td>' + getFieldValue('fxSensitivity' + i, '—') + '</td><td>' + getFieldValue('interestRateSensitivity' + i, '—') + '</td><td>' + getFieldValue('commodityRisk' + i, '—') + '</td></tr>';
+                    operationalRows += '<tr><td>' + yearOp + '</td><td>' + getFieldValue('employeeTurnover' + i, '—') + '</td><td>' + getFieldValue('operationalErrors' + i, '—') + '</td><td>' + getFieldValue('supplierConcentration' + i, '—') + '</td><td>' + getFieldValue('complianceRisk' + i, '—') + '</td></tr>';
+                    compositeRows += '<tr><td>' + yearComp + '</td><td>' + getFieldValue('compositeCreditRisk' + i, '—') + '</td><td>' + getFieldValue('compositeLiquidityRisk' + i, '—') + '</td><td>' + getFieldValue('compositeMarketRisk' + i, '—') + '</td><td>' + getFieldValue('compositeOperationalRisk' + i, '—') + '</td><td>' + getFieldValue('totalRiskScore' + i, '—') + '</td></tr>';
+                }
+                
+                var pdfWrapper = document.createElement('div');
+                pdfWrapper.className = 'pdf-wrapper';
+                pdfWrapper.innerHTML = `
+                    <div class="pdf-cover">
+                        <h1>استبيان المخاطر المالية</h1>
+                        <h3>Financial Risk Assessment Questionnaire</h3>
+                        <div style="background: rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; margin-top: 30px; border: 2px solid #52b788;">
+                            <p><i class="fas fa-building me-2"></i>الشركة: ${companyName}</p>
+                            <p><i class="fas fa-user me-2"></i>جهة الاتصال: ${clientName}</p>
+                            <p><i class="fas fa-money-bill-wave me-2"></i>العملة: ${currencyNames[selectedCurrency]}</p>
+                            <p><i class="fas fa-calendar me-2"></i>تاريخ التقرير: ${currentDate}</p>
+                        </div>
+                    </div>
+                    <div style="page-break-before: always;">
+                        <h2 class="pdf-section-title">بيانات الشركة</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                        <tr><td><strong>اسم الشركة</strong></td><td>${getFieldValue('companyName')}</td></tr>
+                        <tr><td><strong>النشاط الرئيسي</strong></td><td>${getFieldValue('businessActivity')}</td></tr>
+                        <tr><td><strong>السجل التجاري</strong></td><td>${getFieldValue('commercialRegister')}</td></tr>
+                        <tr><td><strong>جهة الاتصال</strong></td><td>${getFieldValue('contactPerson')}</td></tr>
+                        <tr><td><strong>رقم الهاتف</strong></td><td>${getFieldValue('clientPhone')}</td></tr>
+                        <tr><td><strong>البريد الإلكتروني</strong></td><td>${getFieldValue('clientEmail')}</td></tr>
+                        <tr><td><strong>آخر سنة مالية</strong></td><td>${getFieldValue('lastFiscalYear')}</td></tr></table>
+                        
+                        <h2 class="pdf-section-title">مخاطر الائتمان</h2>
+                        <table class="pdf-table"><tr><th>السنة</th><th>نسبة الديون المعدومة</th><th>متوسط فترة التحصيل</th><th>نسبة التركيز الائتماني</th><th>نسبة تغطية الديون المشكوك فيها</th></tr>${creditRows}</table>
+                        
+                        <h2 class="pdf-section-title">مخاطر السيولة</h2>
+                        <table class="pdf-table"><tr><th>السنة</th><th>نسبة السيولة السريعة</th><th>نسبة التدفق التشغيلي للخصوم</th><th>فجوة السيولة</th><th>معدل دوران النقدية</th></tr>${liquidityRows}</table>
+                        
+                        <h2 class="pdf-section-title">مخاطر السوق</h2>
+                        <table class="pdf-table"><tr><th>السنة</th><th>تقلبات الإيرادات</th><th>حساسية سعر الصرف</th><th>تقلبات أسعار الفائدة</th><th>مخاطر أسعار المواد الخام</th></tr>${marketRows}</table>
+                        
+                        <h2 class="pdf-section-title">مخاطر التشغيل</h2>
+                        <table class="pdf-table"><tr><th>السنة</th><th>نسبة دوران الموظفين</th><th>نسبة الأخطاء التشغيلية</th><th>نسبة الاعتماد على الموردين</th><th>نسبة المخالفات القانونية</th></tr>${operationalRows}</table>
+                        
+                        <h2 class="pdf-section-title">مؤشرات المخاطر المركبة</h2>
+                        <table class="pdf-table"><tr><th>السنة</th><th>مخاطر الائتمان المركبة</th><th>مخاطر السيولة المركبة</th><th>مخاطر السوق المركبة</th><th>المخاطر التشغيلية المركبة</th><th>مؤشر المخاطر الكلي</th></tr>${compositeRows}</table>
+                        
+                        <h2 class="pdf-section-title">معلومات إضافية</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                        <tr><td><strong>إجراءات إدارة المخاطر</strong></td><td>${getFieldValue('additionalInfo')}</td></tr></table>
+                    </div>
+                    <div style="page-break-before: always; margin-top: 40px;">
+                        <div class="pdf-footer">
+                            <div class="company" style="font-size: 20px; font-weight: 700; color: #52b788;">تكاليف - حلول أعمال ذكية</div>
+                            <div>القاهرة - مصر | +20 104 439 1177 | info@takalief.com</div>
+                            <hr style="width: 150px; margin: 15px auto;">
+                            <p>تم تعبئة هذا الاستبيان لتقييم المخاطر المالية للشركة</p>
+                            <p>تاريخ الإصدار: ${currentDate}</p>
+                            <p style="margin-top: 20px;">توقيع العميل: _________________________</p>
+                            <p>جميع الحقوق محفوظة © 2026</p>
+                        </div>
+                    </div>
+                `;
+                
+                pdfContainer.appendChild(pdfWrapper);
+                await new Promise(function(resolve) { setTimeout(resolve, 1500); });
+                
+                var canvas = await html2canvas(pdfContainer, { scale: 2, backgroundColor: '#ffffff', logging: false });
+                var imgData = canvas.toDataURL('image/png');
+                var imgWidth = 210;
+                var pageHeight = 297;
+                var imgHeight = (canvas.height * imgWidth) / canvas.width;
+                var heightLeft = imgHeight;
+                var position = 0;
+                
+                var pdf = new jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+                heightLeft -= pageHeight;
+                while (heightLeft > 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+                    heightLeft -= pageHeight;
+                }
+                
+                pdf.save('Financial_Risks_' + companyName.replace(/[^\u0600-\u06FFa-zA-Z0-9]/g, '_') + '_' + new Date().toISOString().slice(0,10) + '.pdf');
+                
+                pdfContainer.innerHTML = '';
+                pdfContainer.style.opacity = '0';
+                pdfContainer.style.position = 'fixed';
+                pdfContainer.style.top = '-99999px';
+                
+                exportBtn.innerHTML = originalText;
+                exportBtn.disabled = false;
+                alert('تم تصدير استبيان PDF بنجاح!');
+            } catch (error) {
+                alert('حدث خطأ: ' + error.message);
+                var exportBtn = event.target;
+                exportBtn.innerHTML = '<i class="fas fa-file-pdf me-2"></i> تصدير التقرير (PDF)';
+                exportBtn.disabled = false;
+            }
+        }
+        
+        window.onload = function() {
+            updateCurrencySymbols();
+            createAllInputs();
+            refreshPreview();
+        };
+    </script>
+</body>
+</html>
